@@ -1,4 +1,6 @@
-# 重建 Zero 3W 的 R9 KDE TF 镜像
+# 重建 Zero 3W（LPDDR4 版）的 R9 KDE TF 镜像
+
+本构建面向搭载 LPDDR4 内存的 Orange Pi Zero 3W。镜像保留香橙派原厂 BOOT0 的内存初始化逻辑，LPDDR4X 等其他内存版本的兼容性尚未验证。
 
 ## 1. 准备原始镜像
 
