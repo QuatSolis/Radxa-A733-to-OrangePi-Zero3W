@@ -1,0 +1,1 @@
+ACTION=="change", SUBSYSTEM=="drm", KERNEL=="card0*", ENV{HOTPLUG}=="1", RUN+="/usr/bin/touch /run/zero3w-dp-hotplug", RUN+="/usr/bin/systemctl --no-block start zero3w-dp-greeter.service"

@@ -1,0 +1,15 @@
+[Unit]
+Description=Restore 720p60 for a known HDMI adapter at the SDDM greeter
+After=display-manager.service
+ConditionPathExists=/sys/class/drm/card0-DP-1
+
+[Service]
+Type=exec
+User=sddm
+ExecStart=/usr/local/bin/zero3w-dp-greeter
+RuntimeMaxSec=40
+NoNewPrivileges=yes
+ProtectHome=yes
+
+[Install]
+WantedBy=graphical.target

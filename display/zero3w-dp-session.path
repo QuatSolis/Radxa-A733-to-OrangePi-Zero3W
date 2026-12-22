@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch DRM hotplug notifications for the Zero 3W display
+PartOf=graphical-session.target
+
+[Path]
+PathChanged=/run/zero3w-dp-hotplug
+Unit=zero3w-dp-session.service
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,56 @@
+{
+  "original_sha256": "dc593eb32c485864c65a66280a967c55218c577759bf54a5a7b01142ef872246",
+  "patched_sha256": "acc2248685b362860396c5871246c504c736f4bc357bd886b6e51f8825db4221",
+  "payload_offset": "0xe8ce38",
+  "uimage_offset": "0xe8ce78",
+  "file_size": 26486856,
+  "changed_bytes_in_payload": 24,
+  "old": "010840f92170409121280091bf3203d56201805222000079010840f92170409121300091bf3203d58244845222000079",
+  "new": "010840f921704091bf3203d562008052220c0079bf3203d5620180522214007921300091bf3203d58244845222000079",
+  "arm64_emulated_register_traces": [
+    {
+      "orientation": 0,
+      "flag": 0,
+      "original_writes": 234,
+      "updated_writes": 235,
+      "index": 200
+    },
+    {
+      "orientation": 0,
+      "flag": 1,
+      "original_writes": 234,
+      "updated_writes": 235,
+      "index": 200
+    },
+    {
+      "orientation": 1,
+      "flag": 0,
+      "original_writes": 234,
+      "updated_writes": 235,
+      "index": 200
+    },
+    {
+      "orientation": 1,
+      "flag": 1,
+      "original_writes": 234,
+      "updated_writes": 235,
+      "index": 200
+    },
+    {
+      "orientation": 2,
+      "flag": 0,
+      "original_writes": 234,
+      "updated_writes": 235,
+      "index": 200
+    },
+    {
+      "orientation": 2,
+      "flag": 1,
+      "original_writes": 234,
+      "updated_writes": 235,
+      "index": 200
+    }
+  ],
+  "header_and_data_crc": "OK",
+  "result": "Each run adds one ordered halfword write E003=3 before E005; all other writes, exit registers and flags match. This is not electrical testing."
+}

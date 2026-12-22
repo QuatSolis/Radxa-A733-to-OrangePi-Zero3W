@@ -1,0 +1,14 @@
+[Unit]
+Description=Restore 720p60 on the Zero 3W DIY display at login and hotplug
+PartOf=graphical-session.target
+After=graphical-session-pre.target plasma-kscreen.service
+ConditionPathExists=/sys/class/drm/card0-DP-1
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/zero3w-dp-greeter --session
+RuntimeMaxSec=45
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=graphical-session.target
