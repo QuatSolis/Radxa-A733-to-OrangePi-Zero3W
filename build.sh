@@ -91,6 +91,10 @@ PY
     if [[ "$1" = verify ]]; then stage="$image"; fi
     make_loop
     e2fsck -fn "$loop"
+    if [[ "$1" = finish ]]; then
+        python3 tools/clean_journal.py "$loop"
+        e2fsck -fn "$loop"
+    fi
     mount -o ro,noload,nodev,nosuid,noexec "$loop" "$t"
     python3 verify.py "$t" "$r" "$o" "$uuid" "$stage" "$opi" "$kde"
     umount "$t"
