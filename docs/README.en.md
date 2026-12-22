@@ -1,10 +1,10 @@
-# A733 Universal R9 KDE for Orange Pi Zero 3W
+# Radxa A733 to Orange Pi Zero 3W
 
-[中文说明](../README.md) · [Firmware ZIP](https://github.com/QuatSolis/A733-Universal-R9-KDE/releases/download/rsdk-r9/orangepi-zero3w_trixie_kde_r9.output_512.img.zip) · [Release and checksums](https://github.com/QuatSolis/A733-Universal-R9-KDE/releases/tag/rsdk-r9)
+[中文说明](../README.md) · [Firmware ZIP](https://github.com/QuatSolis/Radxa-A733-to-OrangePi-Zero3W/releases/download/rsdk-r9/orangepi-zero3w_trixie_kde_r9.output_512.img.zip) · [Release and checksums](https://github.com/QuatSolis/Radxa-A733-to-OrangePi-Zero3W/releases/tag/rsdk-r9)
 
 This community port combines the Debian 13 Trixie arm64 userspace and KDE Plasma 6.3.6 desktop from [Radxa A733 R9](https://github.com/radxa-build/radxa-a733/releases/tag/rsdk-r9) with the Orange Pi Zero 3W boot chain, device tree, 6.6.98-sun60iw2 kernel, modules and SDIO firmware.
 
-**Use only on the Allwinner A733 Orange Pi Zero 3W, booting from microSD.** The upstream series name is A733 Universal. This image is board-specific. It does not target the Cubie A7Z, the Orange Pi Zero 3, UFS or eMMC installation.
+**Use only on the Allwinner A733 Orange Pi Zero 3W, booting from microSD.** It does not target the Cubie A7Z, the Orange Pi Zero 3, UFS or eMMC installation.
 
 ## Quick start
 

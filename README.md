@@ -1,20 +1,20 @@
-# A733 Universal R9 KDE · Orange Pi Zero 3W
+# Radxa A733 to Orange Pi Zero 3W
 
-**香橙派 Zero 3W 的 Debian 13 KDE 桌面系统** · [English](docs/README.en.md) · [构建指南](docs/BUILD.md) · [显示与故障排查](docs/DISPLAY.md)
+**香橙派 Zero 3W 的 Debian 13 R9 KDE 桌面系统** · [English](docs/README.en.md) · [构建指南](docs/BUILD.md) · [显示与故障排查](docs/DISPLAY.md)
 
 沿用瑞莎 [A733 统一系统镜像 R9](https://github.com/radxa-build/radxa-a733/releases/tag/rsdk-r9) 的 Debian 13 用户空间和 KDE Plasma 桌面，使用 Orange Pi Zero 3W 的引导程序、设备树、内核和 SDIO 无线驱动。
 
 > [!IMPORTANT]
-> 此为社区移植版，**仅供 Orange Pi Zero 3W（全志 A733）从 microSD / TF 卡启动**。Universal 沿用上游系列命名。本包不适用于 Radxa Cubie A7Z、Orange Pi Zero 3 或其他板型，也不提供 UFS、eMMC 安装镜像。
+> 此为社区移植版，**仅供 Orange Pi Zero 3W（全志 A733）从 microSD / TF 卡启动**。本包不适用于 Radxa Cubie A7Z、Orange Pi Zero 3 或其他板型，也不提供 UFS、eMMC 安装镜像。
 
 ## 下载 R9 KDE
 
 | 系统 | 目标介质 | 下载 |
 | --- | --- | --- |
-| Debian 13 Trixie · KDE Plasma 6.3.6 · arm64 | TF 卡，512 字节逻辑扇区 | [下载固件 ZIP](https://github.com/QuatSolis/A733-Universal-R9-KDE/releases/download/rsdk-r9/orangepi-zero3w_trixie_kde_r9.output_512.img.zip) |
-| 完整性校验 | ZIP 与解压后的 IMG | [SHA-256](https://github.com/QuatSolis/A733-Universal-R9-KDE/releases/download/rsdk-r9/SHA256SUMS) · [SHA-512](https://github.com/QuatSolis/A733-Universal-R9-KDE/releases/download/rsdk-r9/SHA512SUMS) |
+| Debian 13 Trixie · KDE Plasma 6.3.6 · arm64 | TF 卡，512 字节逻辑扇区 | [下载固件 ZIP](https://github.com/QuatSolis/Radxa-A733-to-OrangePi-Zero3W/releases/download/rsdk-r9/orangepi-zero3w_trixie_kde_r9.output_512.img.zip) |
+| 完整性校验 | ZIP 与解压后的 IMG | [SHA-256](https://github.com/QuatSolis/Radxa-A733-to-OrangePi-Zero3W/releases/download/rsdk-r9/SHA256SUMS) · [SHA-512](https://github.com/QuatSolis/Radxa-A733-to-OrangePi-Zero3W/releases/download/rsdk-r9/SHA512SUMS) |
 
-[查看完整发布说明](https://github.com/QuatSolis/A733-Universal-R9-KDE/releases/tag/rsdk-r9)。在 Assets 中选择文件名以 `.img.zip` 结尾的附件。GitHub 自动生成的 `Source code (zip)` 只包含项目代码。
+[查看完整发布说明](https://github.com/QuatSolis/Radxa-A733-to-OrangePi-Zero3W/releases/tag/rsdk-r9)。在 Assets 中选择文件名以 `.img.zip` 结尾的附件。GitHub 自动生成的 `Source code (zip)` 只包含项目代码。
 
 ## 写卡与登录
 
