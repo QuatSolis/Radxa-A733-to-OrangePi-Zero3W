@@ -5,7 +5,7 @@
 沿用瑞莎 [A733 统一系统镜像 R9](https://github.com/radxa-build/radxa-a733/releases/tag/rsdk-r9) 的 Debian 13 用户空间和 KDE Plasma 桌面，使用 Orange Pi Zero 3W 的引导程序、设备树、内核和 SDIO 无线驱动。
 
 > [!IMPORTANT]
-> 本镜像适用于 **Orange Pi Zero 3W（全志 A733，LPDDR4 版）**，从 microSD / TF 卡启动。**LPDDR4X 等其他内存版本尚未验证**，写卡前请确认主板的内存类型。
+> 本镜像适用于 **Orange Pi Zero 3W（全志 A733，LPDDR4 版）**，从 microSD / TF 卡启动。**LPDDR5 等其他内存版本尚未验证**，写卡前请确认主板的内存类型。
 >
 > 此为社区移植版，不适用于 Radxa Cubie A7Z、Orange Pi Zero 3 或其他板型，也不提供 UFS、eMMC 安装镜像。
 
