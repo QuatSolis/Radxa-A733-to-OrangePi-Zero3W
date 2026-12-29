@@ -1,0 +1,6 @@
+BOARD=orangepi-zero3w
+BASE=radxa-a733
+RELEASE=rsdk-r9
+EDITION=trixie-cli
+VERSION=v7
+TARGET=tf-512

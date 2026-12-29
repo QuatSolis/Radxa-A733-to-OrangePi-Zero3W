@@ -1,4 +1,7 @@
-# 重建 Zero 3W（LPDDR4 版）的 R9 KDE TF 镜像
+# 旧版 rsdk-r9 · 重建 Zero 3W（LPDDR4 版）的 R9 KDE TF 镜像
+
+> [!NOTE]
+> 本文和仓库根目录的 `build.sh` 对应此前的 `rsdk-r9` KDE 版本。要构建 R1 的 KDE / CLI v7 镜像、MR8 判断和 eMMC 安装菜单，请阅读 [R1 构建说明](../r1/README.md)。
 
 本构建面向搭载 LPDDR4 内存的 Orange Pi Zero 3W。镜像保留香橙派原厂 BOOT0 的内存初始化逻辑，LPDDR4X 等其他内存版本的兼容性尚未验证。
 

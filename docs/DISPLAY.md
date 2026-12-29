@@ -1,5 +1,8 @@
 # Zero 3W 显示与热插拔
 
+> [!NOTE]
+> 下文的 PLL1 补丁、回退步骤及实测环境对应旧版 `rsdk-r9`。R1 的 KDE 和 CLI 都直接使用原厂内核，不需要按本页回退。R1 KDE 保留特定屏幕的 720p 恢复脚本，CLI 不含图形桌面。版本差异见 [R1 说明](../README.md)。
+
 ## 先区分三个环节
 
 多口扩展坞的 HDMI 输出走 Type-C 的 DisplayPort Alt Mode，Linux 一般将它列为 `DP-1`。板载 Mini HDMI 是独立的 `HDMI-A-1`。USB 存储能协商到 5000M 并不能证明视频链路已建立。

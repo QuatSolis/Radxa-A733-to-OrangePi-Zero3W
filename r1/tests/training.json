@@ -1,0 +1,171 @@
+{
+  "boot0": "230cb3879a89e074c644045d8f659929bb6106e8a347078da6b55a3a3cfa8794",
+  "final_images_tested_on_hardware": false,
+  "simulation_only": {
+    "cases": {
+      "1024MiB_1R": {
+        "output": [
+          "0x30fa",
+          "0x4000001",
+          "0x6067"
+        ],
+        "mrr": 4,
+        "reference": "OrangePi 1.0.2"
+      },
+      "1024MiB_2R": {
+        "output": [
+          "0x30ea",
+          "0x4001001",
+          "0x6067"
+        ],
+        "mrr": 8,
+        "reference": "OrangePi 1.0.2"
+      },
+      "2048MiB_1R": {
+        "output": [
+          "0x310a",
+          "0x8000001",
+          "0x6067"
+        ],
+        "mrr": 0,
+        "reference": "OrangePi 1.0.2"
+      },
+      "2048MiB_2R": {
+        "output": [
+          "0x30fa",
+          "0x8001001",
+          "0x6067"
+        ],
+        "mrr": 0,
+        "reference": "OrangePi 1.0.2"
+      },
+      "3072MiB_2R": {
+        "output": [
+          "0x310a",
+          "0xc001001",
+          "0x16067"
+        ],
+        "mrr": 16,
+        "reference": "v5"
+      },
+      "4096MiB_2R": {
+        "output": [
+          "0x310a",
+          "0x10001001",
+          "0x6067"
+        ],
+        "mrr": 16,
+        "reference": "OrangePi 1.0.2"
+      },
+      "4096MiB_1R": {
+        "output": [
+          "0x311a",
+          "0x10000001",
+          "0x6067"
+        ],
+        "mrr": 0,
+        "reference": "OrangePi 1.0.2"
+      },
+      "8192MiB_2R": {
+        "output": [
+          "0x311a",
+          "0x20001001",
+          "0x6067"
+        ],
+        "mrr": 0,
+        "reference": "OrangePi 1.0.2"
+      }
+    },
+    "columns": [
+      "para1",
+      "para2",
+      "tpr13"
+    ],
+    "pre_gate_cases": 163,
+    "uart_cases": 44,
+    "density": {
+      "boot0": "230cb3879a89e074c644045d8f659929bb6106e8a347078da6b55a3a3cfa8794",
+      "hardware": false,
+      "para1": "0x310a",
+      "para2": "0x1001",
+      "tpr13": "0x6067",
+      "initial_type": 8,
+      "mhz": 1866,
+      "unanimous_input_count": 256,
+      "selected_tpr13": {
+        "0xc": "0x16067",
+        "0x10": "0x6067"
+      },
+      "rejected": 254
+    },
+    "selector": {
+      "hardware": false,
+      "boot0": "230cb3879a89e074c644045d8f659929bb6106e8a347078da6b55a3a3cfa8794",
+      "reference": "5ec7f17be1f2f653496529f0b2cd19a18977d4d122d458969a7cd855ab6d35fb",
+      "tested": 1801,
+      "bands": [
+        {
+          "first_mV": 0,
+          "profile": 0,
+          "clock": 2400,
+          "dram_type": 9,
+          "last_mV": 271
+        },
+        {
+          "first_mV": 272,
+          "profile": 1,
+          "clock": 2400,
+          "dram_type": 9,
+          "last_mV": 494
+        },
+        {
+          "first_mV": 495,
+          "profile": 2,
+          "clock": 2040,
+          "dram_type": 9,
+          "last_mV": 708
+        },
+        {
+          "first_mV": 709,
+          "profile": 3,
+          "clock": 2040,
+          "dram_type": 9,
+          "last_mV": 929
+        },
+        {
+          "first_mV": 930,
+          "profile": 0,
+          "clock": 2400,
+          "dram_type": 9,
+          "last_mV": 1181
+        },
+        {
+          "first_mV": 1182,
+          "profile": 5,
+          "clock": 2040,
+          "dram_type": 9,
+          "last_mV": 1441
+        },
+        {
+          "first_mV": 1442,
+          "profile": 0,
+          "clock": 2400,
+          "dram_type": 9,
+          "last_mV": 1683
+        },
+        {
+          "first_mV": 1684,
+          "profile": 7,
+          "clock": 1866,
+          "dram_type": 8,
+          "last_mV": 1800
+        }
+      ]
+    }
+  },
+  "prototype_only": {
+    "boot0": "93cf3d524cc4f51cf5bc635fe4863a02ceb82909cd7cb14d65da3bc5b1431199",
+    "test": "P1 3 GiB, one eMMC warm reboot",
+    "description": "A different BOOT0 sharing the 3 GiB path. No R1 disk was flashed."
+  }
+}

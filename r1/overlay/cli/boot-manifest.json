@@ -1,0 +1,23 @@
+{
+  "board": "orangepi-zero3w",
+  "boot0": {
+    "compatible": [
+      "2233c419cc3acc45661ed844782a2e077d897ecd886fca725919c5a5c7691fa4",
+      "bf95da0a660a85bab1f585722c55158203137c4ca2ef63bb342d80dc0a54a122"
+    ],
+    "lba": 16,
+    "sha256": "230cb3879a89e074c644045d8f659929bb6106e8a347078da6b55a3a3cfa8794",
+    "size": 258048
+  },
+  "files": {
+    "boot/boot.scr": "c4010404a7bd83d9fdeddd9a250d3543ac01b83c8a5570c7ce7b9e6ea7acd103",
+    "boot/dtb/allwinner/sun60i-a733-orangepi-zero3w.dtb": "db35a86a6659d198ff4c272f2f47b5ea936124a3b703f8db5ab8170eec9f4d26"
+  },
+  "package": {
+    "lba": 32800,
+    "sha256": "97ec4cefafb38b5f2fe11621790aee01bf98628dc63c4123cfb00d8285579b8f",
+    "size": 1392640
+  },
+  "rsync": "6c9e5a493bfa1aa4ee508d0fa37cc94f36fd051eebcce80922dc70a74911cd55",
+  "schema": 1
+}

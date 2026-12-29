@@ -1,0 +1,28 @@
+[120]HELLO! BOOT0 is starting!
+[123]BOOT0 commit : {e02b3132}
+[137]EMMC 0x2
+[148]vaild para:6  select dram para7
+[mmc]: ***SD/MMC 2 init OK!!!***
+[240]boot param - magic error
+[243]DRAM BOOT DRIVE INFO: V0.6035
+[247]DRAM_VCC set to 1100 mv
+[3362][AUTO DEBUG]16 bit,2 ranks training success!
+[9588]Z3P1 PRE p1=310a p2=1001 t13=6067
+[9592]Z3P1 MR8 CH0 CS0 val=c/c raw=c00/c00
+[9596]Z3P1 MR8 CH0 CS1 val=c/c raw=c00/c00
+[9600]Z3P1 MR8 CH1 CS0 val=c/c raw=c/c
+[9604]Z3P1 MR8 CH1 CS1 val=c/c raw=c/c
+[9608]Z3P1 SELECT mr8=c t13=16067
+[9611]DRAM CLK =1866 MHZ
+[9613]DRAM Type =8 (8:LPDDR4,9:LPDDR5)
+[13112]Actual DRAM SIZE =3072 M
+[13116]DRAM SIZE =3072 MBytes, para1 = 310a, para2 = c001001, dram_tpr13 = 16067
+[13125]DRAM simple test OK.
+[13127]Z3P1 POST size=3072
+[13130]Z3P1 MR8 CH0 CS0 val=c/c raw=c00/c00
+[13134]Z3P1 MR8 CH0 CS1 val=c/c raw=c00/c00
+[13139]Z3P1 MR8 CH1 CS0 val=c/c raw=c/c
+[13142]Z3P1 MR8 CH1 CS1 val=c/c raw=c/c
+[13146]Z3P1 PASS mr8=c size=3072MiB
+[13.955]DRAM:  3 GiB
+[    0.000000] Memory: 2876688K/3145728K available (15424K kernel code, 2442K rwdata, 5136K rodata, 2752K init, 478K bss, 252656K reserved, 16384K cma-reserved)
