@@ -1,0 +1,229 @@
+#!/usr/bin/python3
+"""Reset a stale active DP-1 CRTC when drm-dp reports DP=1 and VIDEO-OUT=0."""
+
+import array
+import ctypes
+import fcntl
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+
+LOCK_PATH = Path('/run/zero3w-kmscon-dp-retrain.lock')
+ACTIVE = Path('/sys/class/tty/tty0/active')
+DP_STATUS = Path('/sys/class/drm/card0-DP-1/status')
+DRI_STATE = Path('/sys/kernel/debug/dri/0/state')
+DRI_CLIENTS = Path('/sys/kernel/debug/dri/0/clients')
+EXTCON_DIR = Path('/sys/class/extcon')
+PROC = Path('/proc')
+VT_OPENQRY, VT_GETMODE, VT_GETSTATE, VT_ACTIVATE = 0x5600, 0x5601, 0x5603, 0x5606
+KDGETMODE = 0x4B3B
+
+
+def read_text(path):
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return None
+
+
+def unit_value(unit, prop):
+    return subprocess.check_output(
+        ['systemctl', 'show', '--property=' + prop, '--value', unit],
+        text=True, timeout=2).strip()
+
+
+def kmscon_pid():
+    if unit_value('kmsconvt@tty1.service', 'ActiveState') != 'active':
+        return None
+    pid = int(unit_value('kmsconvt@tty1.service', 'MainPID'))
+    if pid <= 1 or (PROC / str(pid) / 'exe').resolve(strict=True) != Path('/usr/bin/kmscon'):
+        return None
+    return pid
+
+
+def drm_dp_state():
+    for node in sorted(EXTCON_DIR.glob('extcon*')):
+        if read_text(node / 'name') == 'drm-dp':
+            raw = read_text(node / 'state') or ''
+            vals = {}
+            for line in raw.splitlines():
+                if '=' in line:
+                    k, v = line.split('=', 1)
+                    vals[k.strip()] = v.strip()
+            return vals
+    return None
+
+
+def find_stale_dp_crtc():
+    text = read_text(DRI_STATE)
+    if not text:
+        return None
+    conn_crtc = None
+    in_dp = False
+    for line in text.splitlines():
+        if line.startswith('connector['):
+            in_dp = line.endswith(': DP-1')
+        elif in_dp and line.strip().startswith('crtc='):
+            val = line.strip().split('=', 1)[1]
+            if val != '(null)':
+                conn_crtc = val
+            break
+        elif in_dp and not line.startswith('\t') and not line.startswith(' '):
+            break
+    if not conn_crtc:
+        return None
+
+    cur_id = None
+    cur_enabled = False
+    for line in text.splitlines():
+        m = re.match(r'^crtc\[(\d+)\]:\s*(\S+)$', line)
+        if m:
+            if cur_id is not None:
+                break
+            if m.group(2) == conn_crtc:
+                cur_id = int(m.group(1))
+        elif cur_id is not None:
+            s = line.strip()
+            if s == 'enable=1':
+                cur_enabled = True
+            elif not line.startswith('\t') and not line.startswith(' '):
+                break
+    return cur_id if (cur_id is not None and cur_enabled) else None
+
+
+def has_drm_master():
+    text = read_text(DRI_CLIENTS)
+    if not text:
+        return True
+    lines = text.splitlines()
+    for line in lines[1:]:
+        cols = line.rsplit(None, 6)
+        if len(cols) == 7 and int(cols[2]) == 0 and cols[3] == 'y':
+            return True
+    return False
+
+
+def open_vt(number):
+    return open(
+        '/dev/tty' + str(number), 'r+b', buffering=0,
+        opener=lambda path, flags: os.open(path, flags | os.O_NOCTTY | os.O_CLOEXEC))
+
+
+def active_vt(fd):
+    state = array.array('H', [0, 0, 0])
+    fcntl.ioctl(fd, VT_GETSTATE, state, True)
+    return state[0]
+
+
+def wait_vt(fd, source, target, timeout_s=2.0):
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        cur = active_vt(fd)
+        if cur == target:
+            return True
+        if cur != source:
+            return False
+        time.sleep(0.02)
+    return False
+
+
+def has_session(vt):
+    tty_dev = os.makedev(4, vt)
+    for stat in PROC.glob('[0-9]*/stat'):
+        try:
+            fields = stat.read_text().rsplit(')', 1)[1].split()
+        except OSError:
+            continue
+        if len(fields) > 4 and int(fields[4]) == tty_dev:
+            return True
+    return False
+
+
+def idle_vt(fd, vt):
+    mode = bytearray(8)
+    fcntl.ioctl(fd, VT_GETMODE, mode, True)
+    graphics = array.array('i', [0])
+    fcntl.ioctl(fd, KDGETMODE, graphics, True)
+    return mode[0] == 0 and graphics[0] == 0 and not has_session(vt)
+
+
+def main():
+    with open(LOCK_PATH, 'a+') as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        time.sleep(0.8)
+
+        if read_text(ACTIVE) != 'tty1':
+            return 0
+        pid = kmscon_pid()
+        if pid is None:
+            return 0
+        if read_text(DP_STATUS) != 'connected':
+            return 0
+        st = drm_dp_state()
+        if not st or st.get('DP') != '1' or st.get('VIDEO-OUT') != '0':
+            return 0
+
+        crtc_id = find_stale_dp_crtc()
+        if crtc_id is None:
+            return 0
+
+        libdrm = ctypes.CDLL('libdrm.so.2')
+        libdrm.drmModeSetCrtc.argtypes = [
+            ctypes.c_int, ctypes.c_uint32, ctypes.c_uint32,
+            ctypes.c_uint32, ctypes.c_uint32,
+            ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
+        ]
+        libdrm.drmModeSetCrtc.restype = ctypes.c_int
+
+        with open_vt(0) as console:
+            candidate = array.array('i', [0])
+            fcntl.ioctl(console, VT_OPENQRY, candidate, True)
+            spare = candidate[0]
+            if not 1 < spare <= 63:
+                print(f'No idle spare VT available (got {spare})', flush=True)
+                return 1
+            with open_vt(spare) as idle:
+                if not idle_vt(idle, spare):
+                    print(f'Spare VT tty{spare} is not idle', flush=True)
+                    return 1
+                if read_text(ACTIVE) != 'tty1' or active_vt(console) != 1:
+                    return 0
+                rc = -1
+                try:
+                    fcntl.ioctl(console, VT_ACTIVATE, spare)
+                    if not wait_vt(console, 1, spare):
+                        print(f'Failed to switch from tty1 to tty{spare}', flush=True)
+                        return 1
+                    deadline = time.monotonic() + 2.0
+                    while has_drm_master() and time.monotonic() < deadline:
+                        time.sleep(0.05)
+                    if has_drm_master():
+                        print('DRM master was not released after VT switch', flush=True)
+                        return 1
+                    drm_fd = os.open('/dev/dri/card0', os.O_RDWR | os.O_CLOEXEC)
+                    try:
+                        rc = libdrm.drmModeSetCrtc(drm_fd, crtc_id, 0, 0, 0, None, 0, None)
+                    finally:
+                        os.close(drm_fd)
+                finally:
+                    if active_vt(console) == spare and kmscon_pid() == pid:
+                        fcntl.ioctl(console, VT_ACTIVATE, 1)
+                        wait_vt(console, spare, 1)
+
+        vo = '0'
+        deadline = time.monotonic() + 3.0
+        while time.monotonic() < deadline:
+            st = drm_dp_state()
+            if st and st.get('VIDEO-OUT') == '1':
+                vo = '1'
+                break
+            time.sleep(0.1)
+
+        print(f'Reset stale DP-1 crtc {crtc_id} via tty{spare}: drmModeSetCrtc rc={rc}, VIDEO-OUT={vo}', flush=True)
+        return 0 if (rc == 0 and vo == '1') else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

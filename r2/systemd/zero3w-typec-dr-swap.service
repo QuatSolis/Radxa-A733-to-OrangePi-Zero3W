@@ -1,0 +1,12 @@
+[Unit]
+Description=Auto Type-C DR_Swap to host for PD DRD sink partner on port0
+After=local-fs.target systemd-udev-trigger.service
+StartLimitIntervalSec=10s
+StartLimitBurst=20
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/zero3w-typec-dr-swap
+
+[Install]
+WantedBy=multi-user.target

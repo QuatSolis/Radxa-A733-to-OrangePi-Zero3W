@@ -1,0 +1,16 @@
+[Unit]
+Description=Expand root partition and ext4 filesystem to remaining disk space
+DefaultDependencies=no
+After=systemd-remount-fs.service
+Before=systemd-growfs-root.service local-fs.target shutdown.target
+Conflicts=shutdown.target
+ConditionPathExists=/usr/local/sbin/zero3w-grow-rootfs
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/zero3w-grow-rootfs
+TimeoutSec=180
+
+[Install]
+WantedBy=local-fs.target

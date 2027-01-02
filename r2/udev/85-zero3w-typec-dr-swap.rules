@@ -1,0 +1,2 @@
+# Request Type-C DR_Swap to host on port0 when a PD DRD partner attaches in sink+device role.
+ACTION=="add", SUBSYSTEM=="typec", KERNEL=="port0-partner", RUN+="/usr/bin/systemctl start --no-block zero3w-typec-dr-swap.service"

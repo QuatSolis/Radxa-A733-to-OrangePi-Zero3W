@@ -1,0 +1,121 @@
+#!/usr/bin/python3
+"""Expand single-partition rootfs (start sector 65536) to remaining disk space."""
+
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+
+START_SECTOR = 65536
+MIN_TAIL_SECTORS = 32768  # 16 MiB
+MIN_FS_GAP_BYTES = 64 << 20  # 64 MiB
+ENV = {'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'LC_ALL': 'C', 'TMPDIR': '/run'}
+
+
+def read_text(path):
+    return path.read_text().strip()
+
+
+def detect_root():
+    st = os.stat('/')
+    dev_path = Path(f'/sys/dev/block/{os.major(st.st_dev)}:{os.minor(st.st_dev)}').resolve(strict=True)
+    disk = dev_path.parent.name
+    part = dev_path.name
+    if not re.fullmatch(r'mmcblk\d+', disk) or part != f'{disk}p1':
+        print(f'Skipping grow: root {part} on {disk} is not mmcblkNp1', flush=True)
+        return None
+    sys_disk = Path('/sys/class/block') / disk
+    sys_part = sys_disk / part
+    parts = sorted(p for p in sys_disk.glob(f'{disk}p*') if (p / 'partition').is_file())
+    if parts != [sys_part]:
+        print(f'Skipping grow: expected single partition on {disk}, found {[p.name for p in parts]}', flush=True)
+        return None
+    if int(read_text(sys_disk / 'queue/logical_block_size')) != 512:
+        print(f'Skipping grow: {disk} logical block size is not 512', flush=True)
+        return None
+    start = int(read_text(sys_part / 'start'))
+    if start != START_SECTOR:
+        print(f'Skipping grow: {part} start sector is {start}, expected {START_SECTOR}', flush=True)
+        return None
+    disk_sectors = int(read_text(sys_disk / 'size'))
+    part_sectors = int(read_text(sys_part / 'size'))
+    if disk_sectors >= (1 << 32):
+        print(f'Skipping grow: {disk} has {disk_sectors} sectors (>= 2^32 MBR limit)', flush=True)
+        return None
+    fstype = subprocess.check_output(
+        ['blkid', '-p', '-s', 'TYPE', '-o', 'value', f'/dev/{part}'],
+        env=ENV, text=True).strip()
+    if fstype != 'ext4':
+        print(f'Skipping grow: /dev/{part} filesystem is {fstype!r}, expected ext4', flush=True)
+        return None
+    return disk, part, start, part_sectors, disk_sectors
+
+
+def main():
+    info = detect_root()
+    if info is None:
+        return 0
+    disk, part, start, part_sectors, disk_sectors = info
+    sys_part = Path('/sys/class/block') / disk / part
+
+    tail_sectors = disk_sectors - (start + part_sectors)
+    sv = os.statvfs('/')
+    fs_bytes = sv.f_blocks * sv.f_frsize
+    part_bytes = part_sectors * 512
+
+    if tail_sectors < MIN_TAIL_SECTORS and (part_bytes - fs_bytes) < max(MIN_FS_GAP_BYTES, part_bytes // 32):
+        return 0
+
+    new_part_sectors = part_sectors
+    if tail_sectors >= MIN_TAIL_SECTORS:
+        print(f'Expanding /dev/{part} on /dev/{disk}: start={start}, sectors={part_sectors} -> disk={disk_sectors}', flush=True)
+        res = subprocess.run(
+            ['growpart', '--update=auto', f'/dev/{disk}', '1'],
+            env=ENV, text=True, capture_output=True)
+        if res.stdout.strip():
+            print(res.stdout.strip(), flush=True)
+        if res.stderr.strip():
+            print(res.stderr.strip(), flush=True)
+        if res.returncode not in (0, 1):
+            raise RuntimeError(f'growpart failed with rc={res.returncode}')
+
+        deadline = time.monotonic() + 3.0
+        while True:
+            cur_start = int(read_text(sys_part / 'start'))
+            new_part_sectors = int(read_text(sys_part / 'size'))
+            if cur_start != START_SECTOR:
+                raise RuntimeError(f'Partition start sector changed unexpectedly: {cur_start}')
+            if new_part_sectors >= part_sectors and (res.returncode == 1 or new_part_sectors > part_sectors):
+                break
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(0.1)
+        if new_part_sectors < part_sectors:
+            raise RuntimeError(f'Partition shrunk unexpectedly: {part_sectors} -> {new_part_sectors}')
+
+    sv_after_part = os.statvfs('/')
+    new_part_bytes = new_part_sectors * 512
+    if new_part_bytes - (sv_after_part.f_blocks * sv_after_part.f_frsize) >= max(MIN_FS_GAP_BYTES, new_part_bytes // 32) or new_part_sectors > part_sectors:
+        res = subprocess.run(['resize2fs', f'/dev/{part}'], env=ENV, text=True, capture_output=True)
+        if res.stdout.strip():
+            print(res.stdout.strip(), flush=True)
+        if res.stderr.strip():
+            print(res.stderr.strip(), flush=True)
+        if res.returncode != 0:
+            raise RuntimeError(f'resize2fs failed with rc={res.returncode}')
+
+    sv_final = os.statvfs('/')
+    final_fs_bytes = sv_final.f_blocks * sv_final.f_frsize
+    print(
+        f'Rootfs grow complete on /dev/{part}: '
+        f'part_sectors={part_sectors}->{new_part_sectors} '
+        f'fs_bytes={fs_bytes}->{final_fs_bytes} '
+        f'({final_fs_bytes / (1024**3):.2f} GiB)',
+        flush=True,
+    )
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

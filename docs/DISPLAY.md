@@ -1,7 +1,7 @@
 # Zero 3W 显示与热插拔
 
 > [!NOTE]
-> 下文的 PLL1 补丁、回退步骤及实测环境对应旧版 `rsdk-r9`。R1 的 KDE 和 CLI 都直接使用原厂内核，不需要按本页回退。R1 KDE 保留特定屏幕的 720p 恢复脚本，CLI 不含图形桌面。版本差异见 [R1 说明](../README.md)。
+> 下文的 PLL1 补丁、回退步骤与实测记录最初整理自 `rsdk-r9`，**R2 CLI v8** 已再次集成该 PLL1 补丁（原厂备份 `/boot/uImage.pre-dp-pll1`），并启用了 `kmscon` 命令行 DRM 显示、Type-C 自动 `DR_Swap` 与热插拔 DP 重训（见文末及 [R2 说明](../r2/README.md)）。R1 的 KDE v7 与旧版 CLI v7 直接使用原厂内核，KDE 保留特定屏幕的 720p 恢复脚本。版本差异见 [主页说明](../README.md)。
 
 ## 先区分三个环节
 
@@ -58,3 +58,18 @@ xrandr --output DP-1 --mode 1280x720 --rate 60 --primary
 | --- | --- |
 | 原厂 | `dc593eb32c485864c65a66280a967c55218c577759bf54a5a7b01142ef872246` |
 | PLL1 修复版 | `acc2248685b362860396c5871246c504c736f4bc357bd886b6e51f8825db4221` |
+
+## R2 CLI v8 命令行 Type-C / DP 自动识别
+
+R2 CLI v8 在 `6.6.98-sun60iw2` 原厂内核上应用了上述 PLL1 补丁，并启用了命令行 DRM 终端和热插拔自动恢复（详情与停用方法见 [r2/README.md](../r2/README.md)）：
+
+- `kmsconvt@tty1.service` + `a733-kmscon-hotplug.{path,service}`：解除 CLI 屏蔽，停用 `getty@tty1.service`，保留 `console=serial`。
+- `zero3w-typec-dr-swap`（`85-zero3w-typec-dr-swap.rules`）：检测到对端声明 `dual_role_data=1` 且本机处于 `sink` + `device` 时自动切换 `data_role` → `host`，适配反向供电的 USB-C 一线通显示器，不改动供电角色。
+- `zero3w-kmscon-dp-retrain`（`a733-kmscon-hotplug.service.d/10-zero3w-dp-retrain.conf`）：同分辨率热插拔出现 `DP-1 connected`、`DP=1` 但 `VIDEO-OUT=0` 时，借用空闲 VT 调用 `drmModeSetCrtc(crtc_id, 0)` 后切回 `tty1` 触发 DP 重训，不重启 `kmscon`。
+
+排查命令：
+
+```bash
+cat /sys/class/typec/port0/{power_role,data_role,port_type,preferred_role}
+journalctl -b -u zero3w-typec-dr-swap.service -u a733-kmscon-hotplug.service
+```

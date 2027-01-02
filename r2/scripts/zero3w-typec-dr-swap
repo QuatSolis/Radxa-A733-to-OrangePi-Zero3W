@@ -1,0 +1,108 @@
+#!/usr/bin/python3
+"""Request Type-C DR_Swap to host on port0 for PD DRD sink partners."""
+
+import errno
+import fcntl
+import os
+from pathlib import Path
+import time
+
+PORT = Path('/sys/class/typec/port0')
+PARTNER = Path('/sys/class/typec/port0-partner')
+LOCK_PATH = Path('/run/zero3w-typec-dr-swap.lock')
+POLL_TIMEOUT_S = 5.0
+POLL_INTERVAL_S = 0.25
+SETTLE_S = 0.2
+TRANSIENT_ERRNOS = (errno.EBUSY, errno.EAGAIN)
+NON_TRANSIENT_ERRNOS = (errno.EOPNOTSUPP, errno.EPROTO, errno.EINVAL, errno.ENODEV)
+
+
+def read_text(path):
+    try:
+        return path.read_text().strip()
+    except OSError:
+        return None
+
+
+def main():
+    with open(LOCK_PATH, 'a+') as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+
+        deadline = time.monotonic() + POLL_TIMEOUT_S
+        while True:
+            if not PARTNER.exists():
+                return 0
+
+            data_role = read_text(PORT / 'data_role')
+            power_role = read_text(PORT / 'power_role')
+            if data_role is None or power_role is None:
+                return 0
+            if '[host]' in data_role:
+                return 0
+            if '[sink]' not in power_role or '[device]' not in data_role:
+                return 0
+
+            pd_sup = read_text(PARTNER / 'supports_usb_power_delivery')
+            pom = read_text(PORT / 'power_operation_mode')
+            if pd_sup != 'yes' or pom != 'usb_power_delivery':
+                if time.monotonic() >= deadline:
+                    return 0
+                time.sleep(POLL_INTERVAL_S)
+                continue
+
+            src_caps = PARTNER / 'usb_power_delivery' / 'source-capabilities'
+            if not src_caps.is_dir():
+                if time.monotonic() >= deadline:
+                    return 0
+                time.sleep(POLL_INTERVAL_S)
+                continue
+
+            drd_files = sorted(src_caps.glob('*/dual_role_data'))
+            if not drd_files:
+                if time.monotonic() >= deadline:
+                    return 0
+                time.sleep(POLL_INTERVAL_S)
+                continue
+
+            has_drd = any(read_text(p) == '1' for p in drd_files)
+            if not has_drd:
+                print('port0 partner has no dual_role_data PDO; skipping DR_Swap', flush=True)
+                return 0
+
+            # Allow TCPM to finish settling into SNK_READY before sending DR_Swap.
+            time.sleep(SETTLE_S)
+            if not PARTNER.exists():
+                return 0
+            data_role = read_text(PORT / 'data_role') or ''
+            power_role = read_text(PORT / 'power_role') or ''
+            if '[host]' in data_role:
+                return 0
+            if '[sink]' not in power_role or '[device]' not in data_role:
+                return 0
+
+            for attempt in range(1, 4):
+                try:
+                    with open(PORT / 'data_role', 'w') as f:
+                        f.write('host\n')
+                    break
+                except OSError as exc:
+                    cur_dr = read_text(PORT / 'data_role') or ''
+                    if '[host]' in cur_dr:
+                        break
+                    if exc.errno in NON_TRANSIENT_ERRNOS:
+                        print(f'port0 DR_Swap stopped ({errno.errorcode.get(exc.errno, exc.errno)}): {exc}', flush=True)
+                        return 0
+                    if exc.errno in TRANSIENT_ERRNOS and attempt < 3:
+                        time.sleep(0.5)
+                        continue
+                    print(f'port0 DR_Swap failed on attempt {attempt}: {exc}', flush=True)
+                    return 0
+
+            final_pr = read_text(PORT / 'power_role') or 'unknown'
+            final_dr = read_text(PORT / 'data_role') or 'unknown'
+            print(f'port0 DR_Swap requested: power_role={final_pr}, data_role={final_dr}', flush=True)
+            return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
